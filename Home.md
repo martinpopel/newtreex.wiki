@@ -1,9 +1,20 @@
 ### Current results
 MAXMEM is maximum (resident set size) memory (`ps -orss`) in MiB.
 Other columns are time in seconds. Run on x86_64.
-Each benchmark was repeatet 10 times, we report average and min max.
+Each benchmark was repeated 10 times, we report the average.
 
 `data/UD_Czech/cs-ud-train-l.conllu` (68 MB, 41k sentences, 0.8 MWords):
+
+experiment    |TOTAL   |MAXMEM   |init |load    |save   |iter |iterF|read |write |rehang|remove|add   |reorder|
+--------------|-------:|--------:|----:|-------:|------:|----:|----:|----:|-----:|-----:|-----:|-----:|------:|
+old_Treex     |2989.996|18023.746|2.772|2501.309|201.291|7.647|3.169|9.185|11.618|55.882|58.347|47.265|35.765 
+pytreex       | 257.175| 3839.100|0.116| 177.631| 12.327|3.154|1.223|3.794| 3.572| 9.180| 5.520|21.544|13.349 
+perl_plain    |  54.865| 1057.981|0.103|  10.784|  6.128|1.951|1.249|2.477| 2.339| 6.734| 5.776| 6.261| 8.604 
+java          |   8.937| 1647.544|0.125|   3.432|  2.224|0.245|0.390|0.472| 0.230| 0.272| 0.311| 0.462| 0.569 
+cpp_raw       |   3.183|  356.363|0.004|   1.137|  1.076|0.041|0.034|0.249| 0.175| skip | skip |skip  |skip   
+
+
+Here, we report also the minimum and maximum time from the 10 runs.
 
 experiment    |TOTAL   |MAXMEM   |init |load    |save   |iter |iterF|read |write |rehang|remove|add   |reorder|
 --------------|-------:|--------:|----:|-------:|------:|----:|----:|----:|-----:|-----:|-----:|-----:|------:|
