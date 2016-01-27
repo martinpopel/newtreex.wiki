@@ -1,4 +1,4 @@
-## Overview
+## API issues
                | perlA | Java    | utreex    |
 ---------------|-------|---------|-----------|
 accessors      | set   | set,get | properties
@@ -25,7 +25,7 @@ Similarly, `depth`, `next_node` and `prev_node` may be also interpreted as prope
 ### empty_results
 Methods `parent`, `next_node`, `prev_node` (and possibly others, e.g. `descendants({first_only=>1})`) usually return one node, but may return no node occasionally.
 * **undef**, **None** are Perl resp. Python standard means for representing no value
-* **Optional** is Java8 way of getting rid of NullPointer exceptions
+* **Optional** is a Java 8 way of getting rid of NullPointer exceptions
 * **null** C / C++ / Java 7 or older 
 
 ### ordered_default
@@ -42,3 +42,41 @@ What is the return value of method `descendants` (and children and siblings)?
 * **immutable array**
 * **live iterator**
 * **copy iterator**
+
+## Implementation issues
+               | perlA         | Java        | utreex      | Treex
+---------------|---------------|-------------|-------------|-----------|
+object         | array         | compiled    | slots       | hash
+children       | linkedL       | array       | sorted-array| bi-linkedL
+all-descendants| sorted-array  | no          | sorted-array| no
+descendants    | via-children  | via-children| via-children| via-children
+root           | stored        | stored      | computed    | computed
+
+### object
+Data structure of the Node objects.
+* **array**: Perl array-based objects (`bless [@fields], $class`)
+* **slots**: Python `__slots__`, similar to Perl array-based objects
+* **hash**, **dict**: Perl/Python hash-table-based objects, any attributes possible
+* **compiled**: Java standard
+
+### children
+How is the sequence of children of a given node represented?
+* **array**: `ArrayList` in Java, `list` in Python, not sorted by `ord`
+* **sorted-array**: kept sorted by `ord`
+* **linkedL**: linked list, each node has pointers (or references) `first_child` and `next_sibling`
+* **bi-linkedL**: doubly-linked list, each node has in addition pointers `last_child` and `prev_sibling`
+
+### all-descendants
+Iterating though all nodes of a given tree is a very frequent task, which can be optimized.
+* **sorted-array**: root keeps an array of all nodes sorted by `ord`
+* **sorted-linkedL**: each node (including root) has a `next_node` pointer
+* **no**: all-descendants are not precomputed, but obtained via children and sorted (unless unsorted asked)
+
+### descendants
+How is method `descendants()` implemented if called on a non-root node?
+* **via-children**: depth-in traversal via children, sorted (unless unsorted asked)
+* **via-all-descendants**: each node has pointers (or ord numbers) `first_desc` and `last_desc` and also a list of "exception-ancestors" for handling non-projectivities (not implemented yet)
+
+### root
+* **stored**: each node has a direct pointer to the root node (or, in Java, to the Tree object which stores the root)
+* **computed**: following the `parent` pointers
