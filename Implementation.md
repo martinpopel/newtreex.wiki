@@ -19,7 +19,7 @@ How is the sequence of children of a given node represented?
 * **array**: `ArrayList` in Java, `list` in Python, not sorted by `ord`
 * **sorted-array**: kept sorted by `ord`
 * **linkedL**: linked list, each node has pointers (or references) `first_child` and `next_sibling`
-* **bi-linkedL**: doubly-linked list, each node has in addition pointers `last_child` and `prev_sibling`
+* **bi-linkedL**: doubly-linked list, each node has in addition to *linkedL* pointers `last_child` and `prev_sibling`. This allows faster removal of a node from its parent (no need to iterate over the whole list of children), but needs slightly more memory.
 
 ### all-nodes
 Iterating though all nodes of a given tree is a very frequent task, which can be optimized.
