@@ -1,18 +1,18 @@
 # API design decisions
-               | PerlA     | Java      | Utreex    |
----------------|-----------|-----------|-----------|
-[[API#accessors]] | set       | set,get   | properties
-method_names   | e         | get       | e
-method_params  | hashref   | positional| named/positional
-empty_result   | undef     | Optional  | None
-root           | method    | method    | method
-ord_setter     | no        | yes       | yes
-ord_contract   | strict    | strict-u  | strict?-u
-new_child_ord  | last      | -1        | ?
-creating_nodes | child_only| ?         | ?
-set_parent     | strict-u  |           |
-ordered_default| yes       | no        | yes
-descendants    | array     | List      | list
+                                    | PerlA     | Java      | Utreex    |
+------------------------------------|-----------|-----------|-----------|
+[[accessors|API#accessors]]         | set       | set,get   | properties
+[[method_names|API#method_names]]   | e         | get       | e
+[[method_params|API#method_params]] | hashref   | positional| named/positional
+[[empty_result|API#empty_result]]   | undef     | Optional  | None
+[[root|API#root]]                   | method    | method    | method
+[[ord_setter|API#ord_setter]]       | no        | yes       | yes
+[[ord_contract|API#ord_contract]]   | strict    | strict-u  | strict?-u
+[[new_child_ord|API#new_child_ord]] | last      | -1        | ?
+[[new_nodes|API#new_nodes]]         | child_only| ?         | ?
+[[set_parent|API#set_parent]]       | strict-u  |           |
+[[ordered_def|API#ordered_def]]     | yes       | no        | yes
+[[descendants|API#descendants]]     | array     | List      | list
 
 ### accessors
 * **set,get** (Java): `f = node.getForm()`, `node.setForm("hi")`
@@ -64,7 +64,7 @@ What is the ord of a new node just created with `create_child()`?
 * In Java, ord has a default value **-1**. In Utreex, I am not sure, maybe **`None`**.
 * **last-child**: add the new as the last child of its parent (and also last descendant, i.e. projectively). I think this would be most user-friendly (but slower in some implementations).
 
-### creating_nodes
+### new_nodes
 * **child_only**: The only official way for creating new nodes is the method `$parent->create_child()`, which internally calls the node constructor and attaches the new node to a specified parent (possibly using `set_parent`). A node can never exist without having a parent and root (and being in a bundle and document).
 When creating trees (loading from CoNLL-U), it is necessary to attach all nodes first to the root and then re-attach them to the correct parent. This may be (depending on the implementation of `set_parent`) unnecessarily slow because all nodes are first added to the array/linked-list of children of the root and then most of them are deleted from this array/list. Similarly, when re-parsing a tree, all nodes must be attached first to the root and then to the correct parent, in order to prevent (temporary) cycles. (Of course, fast CoNLL-U loading is so important that it can be implemented using non-public methods.)
 * **create_node**: There is a method `$root->create_node()`, which creates a node within a sentence/tree, but does not attach it to any parent. So depending on the implementation the node can have stored root (and ord and id), but still it has no parent and it is not included in any array/linked-list of children. Also, it may be allowed to `set_parent(undef)`, i.e. detach a node from its parent (without setting a new parent or deleting the node and its subtree). On one hand, this can speedup the above-mentioned CoNLL-U loading and re-parsing. On the other hand, this adds complexity as nodes can be in more states (attached/detached), root cannot be recognized just as a node without parent, etc.
@@ -76,7 +76,7 @@ When creating trees (loading from CoNLL-U), it is necessary to attach all nodes 
 * **strict-u**: Moving a node to a different tree is not allowed, but not checked (so it is the responsibility of the users to not do it).
 * **cycles** Cycles are allowed (e.g. to allow "temporary" cycles while re-parsing a tree, or to allow real permanent cycles). In this case, there should be a check that no API methods (e.g. `root` or `depth`) result in infinite cycles.
 
-### ordered_default
+### ordered_def
 In most implementations it is slower to return descendants sorted according to their `ord`, so there may be two implementations: faster+unordered and slower+ordered. The question is what should be the default one (with shorter name and no parameters).
 * **yes**: `descendants()` returns ordered nodes. In Utreex the faster+unordered is called `_unordered_descendants_using_children`, in perlA it is called `_descendantsF`.
 * **no**: In Java, there are `getDescendants()` and `getOrderedDescendants()`. In old Treex, there is `get_descendants({ordered=>1})`.
