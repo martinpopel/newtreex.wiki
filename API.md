@@ -1,7 +1,7 @@
 # API design decisions
                | PerlA     | Java      | Utreex    |
 ---------------|-----------|-----------|-----------|
-accessors      | set       | set,get   | properties
+[[API#accessors]] | set       | set,get   | properties
 method_names   | e         | get       | e
 method_params  | hashref   | positional| named/positional
 empty_result   | undef     | Optional  | None
