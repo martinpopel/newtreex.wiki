@@ -1,16 +1,18 @@
-## API issues
-               | PerlA  | Java      | Utreex    |
----------------|--------|-----------|-----------|
-accessors      | set    | set,get   | properties
-method_names   | e      | get       | e
-method_params  | hashref| positional| named/positional
-empty_result   | undef  | Optional  | None
-root           | method | method    | method
-ord_setter     | no     | yes       | yes
-ord_contract   | strict | strict-u  | strict?-u
-new_child_ord  | last   | -1        | ?
-ordered_default| yes    | no        | yes
-descendants    | array  | List      | list
+# API design decisions
+               | PerlA     | Java      | Utreex    |
+---------------|-----------|-----------|-----------|
+accessors      | set       | set,get   | properties
+method_names   | e         | get       | e
+method_params  | hashref   | positional| named/positional
+empty_result   | undef     | Optional  | None
+root           | method    | method    | method
+ord_setter     | no        | yes       | yes
+ord_contract   | strict    | strict-u  | strict?-u
+new_child_ord  | last      | -1        | ?
+creating_nodes | child_only| ?         | ?
+set_parent     | strict-u  |           |
+ordered_default| yes       | no        | yes
+descendants    | array     | List      | list
 
 ### accessors
 * **set,get** (Java): `f = node.getForm()`, `node.setForm("hi")`
@@ -18,9 +20,11 @@ descendants    | array  | List      | list
 * **properties** (Python): `f = node.form`, `node.form = "hi"`
 
 ### method_names
+This is related to the question of accessors - whether the methods should have similar names (with or without the "get" prefix). Note that `children()`, `descendants()` and `siblings()` can have parameters, so it would not be wise to treat them as properties in Python. Other methods have no parameters: `parent`, `root`, `bundle`, `document`, `id`, `depth`, `next_node`, `prev_node`, `address` (filename+id).
+
 * **e**: no special prefix: `descendants()`, `children()`,...
 * **get** (Java): `getDescendants()`, `getChildren()`, ...
-This is related to the question of accessors - whether the methods have similar names. Note that `children()`, `descendants()` and `siblings()` can have parameters, so it would not be wise to treat them as properties in Python.
+* **mixed**: some methods have the "get" prefix, some not. But which and why?
 
 ### method_params
 It is useful to have optional named parameters with default values for some methods.
@@ -36,7 +40,7 @@ Methods `parent`, `next_node`, `prev_node` (and possibly others, e.g. `descendan
 * **null** C / C++ / Java 7 or older 
 
 ### root
-This is mainly Python question. In Java, we have `n.getRoot()` (although `public final Node root` would be also possible because the root is not likely to change). In Perl, `n->root` or `n->root()`, both interpreted as a method. In Python, we can have either a **method** `n.root()` where the brackets are obligatory, or a **property** `n.root`, which could be either precomputed and stored in dict, or implemented using `@property` getter function. Utreex currently uses **method**. If the user writes `r = node.root`, it does not work, but may remain unnoticed.
+This is mainly Python question. In Java, we have `n.getRoot()` (although `public final Node root` would be also possible because the root cannot change if we forbid moving a node from between trees). In Perl, `n->root` or `n->root()`, both interpreted as a method. In Python, we can have either a **method** `n.root()` where the brackets are obligatory, or a **property** `n.root`, which could be either precomputed and stored in dict, or implemented using `@property` getter function. Utreex currently uses **method**. If the user writes `r = node.root`, it does not work, but may remain unnoticed.
 
 Similarly, `depth`, `next_node` and `prev_node` may be also interpreted as properties, but all the current implementations interpret them as methods.
 
@@ -60,6 +64,18 @@ What is the ord of a new node just created with `create_child()`?
 * In Java, ord has a default value **-1**. In Utreex, I am not sure, maybe **`None`**.
 * **last-child**: add the new as the last child of its parent (and also last descendant, i.e. projectively). I think this would be most user-friendly (but slower in some implementations).
 
+### creating_nodes
+* **child_only**: The only official way for creating new nodes is the method `$parent->create_child()`, which internally calls the node constructor and attaches the new node to a specified parent (possibly using `set_parent`). A node can never exist without having a parent and root (and being in a bundle and document).
+When creating trees (loading from CoNLL-U), it is necessary to attach all nodes first to the root and then re-attach them to the correct parent. This may be (depending on the implementation of `set_parent`) unnecessarily slow because all nodes are first added to the array/linked-list of children of the root and then most of them are deleted from this array/list. Similarly, when re-parsing a tree, all nodes must be attached first to the root and then to the correct parent, in order to prevent (temporary) cycles. (Of course, fast CoNLL-U loading is so important that it can be implemented using non-public methods.)
+* **create_node**: There is a method `$root->create_node()`, which creates a node within a sentence/tree, but does not attach it to any parent. So depending on the implementation the node can have stored root (and ord and id), but still it has no parent and it is not included in any array/linked-list of children. Also, it may be allowed to `set_parent(undef)`, i.e. detach a node from its parent (without setting a new parent or deleting the node and its subtree). On one hand, this can speedup the above-mentioned CoNLL-U loading and re-parsing. On the other hand, this adds complexity as nodes can be in more states (attached/detached), root cannot be recognized just as a node without parent, etc.
+* **constructor**: Using constructor for creating new nodes is officially allowed. So a node can exist without being member of any sentence/tree/bundle/document. So `set_parent` needs to take care about attaching such newly created nodes (setting their root, id,...).
+
+### set_parent
+* **strict**: Attempts to move a node to a different tree using `set_parent` raise an exception. Attempts to create a cycle raise an exception.
+* **strict-m**: Moving a node to a different tree using `set_parent` is allowed (and checked it works as expected).
+* **strict-u**: Moving a node to a different tree is not allowed, but not checked (so it is the responsibility of the users to not do it).
+* **cycles** Cycles are allowed (e.g. to allow "temporary" cycles while re-parsing a tree, or to allow real permanent cycles). In this case, there should be a check that no API methods (e.g. `root` or `depth`) result in infinite cycles.
+
 ### ordered_default
 In most implementations it is slower to return descendants sorted according to their `ord`, so there may be two implementations: faster+unordered and slower+ordered. The question is what should be the default one (with shorter name and no parameters).
 * **yes**: `descendants()` returns ordered nodes. In Utreex the faster+unordered is called `_unordered_descendants_using_children`, in perlA it is called `_descendantsF`.
@@ -74,41 +90,3 @@ What is the return value of method `descendants` (and children and siblings)?
 * **immutable array**
 * **live iterator**
 * **copy iterator**
-
-## Implementation issues
-               | perlA         | Java        | utreex      | Treex
----------------|---------------|-------------|-------------|-----------|
-object         | array         | compiled    | slots       | hash
-children       | linkedL       | array       | sorted-array| bi-linkedL
-all-descendants| sorted-array  | no          | sorted-array| no
-descendants    | via-children  | via-children| via-children| via-children
-root           | stored        | stored      | computed    | computed
-
-### object
-Data structure of the Node objects.
-* **array**: Perl array-based objects (`bless [@fields], $class`)
-* **slots**: Python `__slots__`, similar to Perl array-based objects
-* **hash**, **dict**: Perl/Python hash-table-based objects, any attributes possible
-* **compiled**: Java standard
-
-### children
-How is the sequence of children of a given node represented?
-* **array**: `ArrayList` in Java, `list` in Python, not sorted by `ord`
-* **sorted-array**: kept sorted by `ord`
-* **linkedL**: linked list, each node has pointers (or references) `first_child` and `next_sibling`
-* **bi-linkedL**: doubly-linked list, each node has in addition pointers `last_child` and `prev_sibling`
-
-### all-descendants
-Iterating though all nodes of a given tree is a very frequent task, which can be optimized.
-* **sorted-array**: root keeps an array of all nodes sorted by `ord`
-* **sorted-linkedL**: each node (including root) has a `next_node` pointer
-* **no**: all-descendants are not precomputed, but obtained via children and sorted (unless unsorted asked)
-
-### descendants
-How is method `descendants()` implemented if called on a non-root node?
-* **via-children**: depth-in traversal via children, sorted (unless unsorted asked)
-* **via-all-descendants**: each node has pointers (or ord numbers) `first_desc` and `last_desc` and also a list of "exception-ancestors" for handling non-projectivities (not implemented yet)
-
-### root
-* **stored**: each node has a direct pointer to the root node (or, in Java, to the Tree object which stores the root)
-* **computed**: following the `parent` pointers
