@@ -1,11 +1,11 @@
 # Implementation design decisions
-               | perlA         | Java        | utreex      | Treex
----------------|---------------|-------------|-------------|-----------|
-object         | array         | compiled    | slots       | hash
-children       | linkedL       | array       | sorted-array| bi-linkedL
-all-descendants| sorted-array  | no          | sorted-array| no
-descendants    | via-children  | via-children| via-children| via-children
-root           | stored        | stored      | computed    | computed
+                                           | perlA         | Java        | utreex      | Treex
+-------------------------------------------|---------------|-------------|-------------|-----------|
+[[object|Implementation#object]]           | array         | compiled    | slots       | hash
+[[children|Implementation#children]]       | linkedL       | array       | sorted-array| bi-linkedL
+[[all-nodes|Implementation#all-nodes]]     | sorted-array  | no          | sorted-array| no
+[[descendants|Implementation#descendants]] | via-children  | via-children| via-children| via-children
+[[root|Implementation#root]]               | stored        | stored      | computed    | computed
 
 ### object
 Data structure of the Node objects.
