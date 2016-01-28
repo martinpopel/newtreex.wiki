@@ -30,7 +30,7 @@ Iterating though all nodes of a given tree is a very frequent task, which can be
 ### descendants
 How is method `descendants()` implemented if called on a non-root node?
 * **via-children**: depth-in traversal via children, sorted (unless unsorted asked)
-* **via-all-descendants**: each node has pointers (or ord numbers) `first_desc` and `last_desc` and also a list of "exception-ancestors" for handling non-projectivities (not implemented yet)
+* **via-all-nodes** (not implemented yet): Each node has pointers (or ord numbers) `first_desc` and `last_desc`, so if its subtree is projective, it can directly return its descendants from the [[all-nodes|Implementation#all-nodes]] array. If it is non-projective (i.e. if last_desc.ord - first_desc.ord >= number of nodes in the subtree), we can either store a list of "exception-ancestors" in each node or back off to *via-children* (but reuse any projective subtree with *via-all-nodes*).
 
 ### root
 * **stored**: each node has a direct pointer to the root node (or, in Java, to the Tree object which stores the root)
