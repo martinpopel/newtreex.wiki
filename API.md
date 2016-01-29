@@ -5,7 +5,7 @@
 [[method_names|API#method_names]]   | e         | get       | e
 [[method_params|API#method_params]] | hashref   | positional| named/positional
 [[empty_result|API#empty_result]]   | undef     | Optional  | None
-[[root|API#root]]                   | method    | method    | method
+[[properties|API#properties]]       | no        | no        | mixed
 [[ord_setter|API#ord_setter]]       | no        | yes       | yes
 [[ord_contract|API#ord_contract]]   | strict    | strict-u  | strict?-u
 [[new_child_ord|API#new_child_ord]] | last      | -1        | ?
@@ -39,10 +39,11 @@ Methods `parent`, `next_node`, `prev_node` (and possibly others, e.g. `descendan
 * **Optional** is a Java 8 way of getting rid of NullPointer exceptions
 * **null** C / C++ / Java 7 or older 
 
-### root
-This is mainly Python question. In Java, we have `n.getRoot()` (although `public final Node root` would be also possible because the root cannot change if we forbid moving a node from between trees). In Perl, `n->root` or `n->root()`, both interpreted as a method. In Python, we can have either a **method** `n.root()` where the brackets are obligatory, or a **property** `n.root`, which could be either precomputed and stored in dict, or implemented using `@property` getter function. Utreex currently uses **method**. If the user writes `r = node.root`, it does not work, but may remain unnoticed.
-
-Similarly, `depth`, `next_node` and `prev_node` may be also interpreted as properties, but all the current implementations interpret them as methods.
+### properties
+This is mainly Python question whether the API should provide `root`, `descendants`, `children` etc. as method or as a property.
+* **no**: In Java, we have `n.getRoot()` (although `public final Node root` would be also possible because the root cannot change if we forbid moving a node from between trees). In Perl, both `$n->root` and `$n->root()` are interpreted as a method (but in PerlA it is not possible to do `$n->root = $n` because using Variable::Magic or Sentinel is too slow).
+* **mixed**: In Python, we can have either a *method* `n.root()` where the brackets are obligatory, or a *property* `n.root`, which could be either precomputed and stored in dict, or implemented using `@property` getter function. Utreex currently uses *method*. If the user writes `r = node.root`, it does not work, but may remain unnoticed. What is a bit unfortunate is that `descendants()` is a method, but `children` is a property.
+Similarly, `depth`, `next_node` and `prev_node` could be also implemented as properties, but currently they are methods.
 
 ### ord_setter
 Nodes should have method/property `ord`, which returns an integer (position in the surface order).
