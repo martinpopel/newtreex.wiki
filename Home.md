@@ -1,10 +1,11 @@
-### Current results
+## Current results
 MAXMEM is maximum (resident set size) memory (`ps -orss`) in MiB.
 Other columns are time in seconds. Run on x86_64.
-Each benchmark was repeated 10 times, we report the average (mean). RSD=relative standard deviation=stdev/mean.
+Each benchmark was repeated 10 or 20 times, we report the average (mean). RSD=relative standard deviation=stdev/mean.
 
 `data/UD_Czech/cs-ud-train-l.conllu` (68 MB, 41k sentences, 0.8 MWords):
 
+### REPEATS=10 hostname=cosmos (older results)
 experiment|TOTAL   |MAXMEM   |init |load    |save   |iter |iterF|read |write |rehang|remove|add   |reorder|RSD|end|
 ----------|-------:|--------:|----:|-------:|------:|----:|----:|----:|-----:|-----:|-----:|-----:|------:|--:|--:|
 old_Treex |2989.996|18023.746|2.772|2501.309|201.291|7.647|3.169|9.185|11.618|55.882|58.347|47.265|35.765|   |
@@ -16,3 +17,21 @@ perlClAa| 38.944|1100.615|0.081| 10.882|3.942|0.332|0.300|1.182|0.881|5.054|3.05
 perlA   | 28.646| 824.819|0.079|  8.776|3.423|0.263|0.260|0.929|0.715|3.372|2.766| 2.607| 3.589|0.004|1.091
 java    |  9.476|1593.416|0.118|  3.637|1.349|0.396|0.282|0.467|0.317|0.453|0.727| 0.620| 0.868|0.015|
 cpp_raw |  3.212| 356.363|0.008|  1.136|1.097|0.041|0.034|0.250|0.177|     |     |      |      |0.039| 
+
+## REPEATS=20 hostname=cosmos
+
+REAL is the wall-clock time. CPU is user+sys time (sum of all threads).
+
+experiment|REAL  |CPU   |MAXMEM  |init |load  |save |iter |iterF|iterS|read |write|rehang|remove|add  |reorder|free |exit |RSD  
+----------|-----:|-----:|-------:|----:|-----:|----:|----:|----:|----:|----:|----:|-----:|-----:|----:|------:|----:|----:|----:
+utreex    |52.019|50.891| 846.202|0.030|27.880|6.345|0.198|0.196|0.872|0.573|0.456|4.742 |2.405 |4.482|1.129  |0.044|2.667|0.024
+perlA     |25.904|25.361| 745.747|0.075| 7.970|3.413|0.268|0.265|0.337|0.920|0.722|3.043 |2.750 |2.590|3.542  |0.000|0.007|0.027
+java      |10.054|21.440|1692.785|0.126| 3.607|1.454|0.403|0.288|0.283|0.486|0.352|0.489 |0.732 |0.789|0.630  |0.189|0.225|0.023
+
+## REPEATS=20 hostname=tauri2
+
+experiment|REAL  |CPU   |MAXMEM  |init |load  |save |iter |iterF|iterS|read |write|rehang|remove|add  |reorder|free |exit |RSD  
+----------|-----:|-----:|-------:|----:|-----:|----:|----:|----:|----:|----:|----:|-----:|-----:|----:|------:|----:|----:|----:
+utreex    |44.142|43.956| 846.288|0.078|24.068|5.868|0.144|0.143|0.724|0.374|0.263|4.505 |2.193 |2.971|1.050  |0.031|1.729|0.007
+perlA     |23.148|23.031| 745.850|0.080| 7.668|2.953|0.196|0.193|0.256|0.631|0.529|2.767 |2.247 |2.340|3.283  |0.000|0.005|0.020
+java      |13.957|36.248|1242.656|0.099| 9.225|1.135|0.308|0.199|0.195|0.311|0.228|0.328 |0.625 |0.436|0.562  |0.184|0.121|0.014
